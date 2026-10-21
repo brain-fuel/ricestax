@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to
 [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.3] - 2026-10-21
+
+- Built against canon 0.2.3, a patch of canon 0.2
+  (`DEC-canon-patch-compatibility`): `requiredCanon` is `0.2.3`, `package.yaml`
+  allows `canon >= 0.2.3 && < 0.3`, and a project naming any `0.2.x` reads as it
+  stands. canon 0.2.3 binds a Haddock comment before a Haskell record field,
+  after the record's brace, above the field's comma, or after that comma as
+  ormolu writes it, to that field, which canon 0.2.2 reported as an orphan no
+  exemption covers (canon's `DEC-haskell-field-haddock`).
+- The Haskell grammars under `grammars/` are canon 0.2.3's: its dialect binds
+  record field Haddock. Every id and digest of this project is unchanged.
+
 ## [0.4.2] - 2026-10-11
 
 - Built against canon 0.2.2, a patch of canon 0.2
