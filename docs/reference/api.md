@@ -90,9 +90,9 @@ The verbs: the three moments of the tax, then the tooling around it.
 ```haskell file=src/RicesTax/Api.hs def=verbs
 verbs :: [Verb]
 verbs =
-  [ Verb "assess" "[--upgrade-canon]" "determine what is owed: write every missing row, record the run, report the totals; --upgrade-canon re-ingests a project canon.yaml says another canon assessed" (Just "assess") False
-  , Verb "pay" "[port] [page directory]" "serve the review page" Nothing False
-  , Verb "audit" "[--json]" "prove the tax is paid: fail on open, stale, uncommitted, unrecorded, untangled, or expired rows" (Just "audit") False
+  [ Verb "assess" "[--all] [--upgrade-canon]" "determine what is owed since the last release, or with --all in the whole project: write every missing row, record the run, report the totals; --upgrade-canon re-ingests a project canon.yaml says another canon assessed" (Just "assess") False
+  , Verb "pay" "[--all] [port] [page directory]" "serve the review page for what changed since the last release, or with --all for the whole project" Nothing False
+  , Verb "audit" "[--all] [--json]" "prove the tax is paid since the last release, or with --all for the whole project: fail on open, stale, uncommitted, unrecorded, untangled, or expired rows" (Just "audit") False
   , Verb "import-records" "<MUT-*.md>..." "read the decided headings of wavelet records into the ledger" (Just "importRecords") False
   , Verb "canon" "<command>..." "run a canon command at the root: check, ingest, vet, tangle, site, and the rest" (Just "canon") False
   , Verb "site" "<out> [<root>...]" "render every root's pages to a static site under out, with the pay page over a snapshot" (Just "site") False
@@ -115,7 +115,7 @@ usageText =
         ++ ["", "run at the root of the project; the page directory is web/public of rices-tax, or RICES_TAX_SITE"]
     )
   where
-    line v = "  " <> T.justifyLeft 34 ' ' (T.strip (verbName v <> " " <> verbArgs v)) <> verbDoc v <> (if verbNative v then " (native only)" else "")
+    line v = "  " <> T.justifyLeft 37 ' ' (T.strip (verbName v <> " " <> verbArgs v)) <> verbDoc v <> (if verbNative v then " (native only)" else "")
 ```
 
 ## 6. exports

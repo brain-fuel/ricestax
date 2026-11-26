@@ -373,7 +373,7 @@ prop_unknownExportIsAnError = do
 -- Specified by corpus S23.
 prop_canonArgumentsReachCanon :: IO ()
 prop_canonArgumentsReachCanon = do
-  Canon.parseCommand ["check"] `shouldBe` Canon.CommandCheck Nothing
+  Canon.parseCommand ["check", "--all"] `shouldBe` Canon.CommandCheck Nothing
   Canon.parseCommand ["tangle", "--check"] `shouldBe` Canon.CommandTangle True False []
   Canon.dispatch ["version"] `shouldBe` Canon.version
 

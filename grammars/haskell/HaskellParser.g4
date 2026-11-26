@@ -648,6 +648,7 @@ fdecl
 /** A foreign calling convention. */
 callconv
     : 'ccall'
+    | 'capi'
     | 'stdcall'
     | 'cplusplus'
     | 'javascript'
@@ -1262,6 +1263,7 @@ aexp
     | ('\\' apats '->' exp)
     | ('let' decllist 'in' exp)
     | (LCASE alts)
+    | (LCASEVAR apats? '->' exp)
     | ('if' exp semi? 'then' exp semi? 'else' exp)
     | ('if' ifgdpats)
     | ('case' exp 'of' alts)

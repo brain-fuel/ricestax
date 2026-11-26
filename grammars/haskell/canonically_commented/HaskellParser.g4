@@ -216,6 +216,9 @@ topdecl
     | standalone_deriving # deriving
     | role_annot # role
     | ('default' '(' comma_types? ')') # defaultDeclaration
+    // canon: a foreign import binds a function, so its Haddock comment documents it, as Haddock
+    // reads it. ref:DEC-haskell-grammar-fixes
+    | ((orphan = canonicalComment)+ why = canonicalComment | why = canonicalComment?) (semi | NEWLINE)* 'foreign' 'import' callconv safety? pstring? what = var_ '::' signature = sigtypedoc # function
     | ('foreign' fdecl) # foreign
     | ('{-#' 'DEPRECATED' deprecations? '#-}') # deprecated
     | ('{-#' 'WARNING' warnings? '#-}') # warning
@@ -673,6 +676,7 @@ fdecl
 /** A foreign calling convention. */
 callconv
     : 'ccall'
+    | 'capi'
     | 'stdcall'
     | 'cplusplus'
     | 'javascript'
@@ -1336,6 +1340,7 @@ aexp
     | ('\\' apats '->' exp)
     | ('let' decllist 'in' exp)
     | (LCASE alts)
+    | (LCASEVAR apats? '->' exp)
     | ('if' exp semi? 'then' exp semi? 'else' exp)
     | ('if' ifgdpats)
     | ('case' exp 'of' alts)

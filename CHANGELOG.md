@@ -6,6 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to
 [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - Unreleased
+
+### Changed
+
+- `assess`, `pay`, and `audit` gather what changed since the last release:
+  the newest tag HEAD holds that matches `releases` in `canon.yaml`, `v*` by
+  default. A row is in scope when canon says the diff bears on its material or
+  its file changed, and the report keeps the findings `canon check` keeps.
+  `--all` gathers the whole project, as before. Each verb says on standard
+  error which it gathered; with no release it fails and says so
+  (`DEC-since-release`). The WebAssembly and npm exports still gather the
+  whole project.
+- Built against canon 0.3.0 (`requiredCanon` is `0.3.0`, `package.yaml`
+  allows `canon >= 0.3.0 && < 0.4`), whose `check` is scoped the same way and
+  whose whole-project check is up to twenty times faster. This project's
+  `canon.yaml` names canon 0.3.0; a project naming canon 0.2 is refused until
+  `ricestax assess --upgrade-canon`.
+- Built with GHC 9.14.1 (`DEC-ghc-9-14`). On 9.10.3 the runtime could lose the
+  wakeup of a thread blocked on a black hole (GHC #26324) and hang a parallel
+  run.
+- The Haskell grammars under `grammars/` are canon 0.3.0's.
+
 ## [0.4.3] - 2026-10-21
 
 - Built against canon 0.2.3, a patch of canon 0.2

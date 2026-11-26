@@ -15,6 +15,8 @@ module RicesTax.Core
   ( Gathered (..)
   , withLoaded
   , gather
+  , scopeGathered
+  , gatherIn
   , assemble
   , applyDecision
   , assess
@@ -60,6 +62,8 @@ import Canon.Git.Shell (runGit)
 import Canon.Git.Commit (CommitHash (..), Person (..))
 import Canon.Model
 import Canon.Project
+import Canon.Diff (Scoped (..), relocate, scopedSurvey)
+import Canon.Snapshot (Side (WorkTree), SideSpec (SpecRelease), resolveSideNamed)
 import Canon.Tangle (Origin (..), Tangled (..), originOf)
 import Canon.Registry (Reference (..), Registry (..))
 import Canon.Span (Position (..), Span (..))
@@ -209,7 +213,7 @@ withLoaded continue = do
 --
 -- Specified by core S2.
 requiredCanon :: Text
-requiredCanon = "0.2.3"
+requiredCanon = "0.3.0"
 
 -- | Why this Rice's Tax cannot read a project, if it cannot: it was built against a canon of
 -- another
@@ -340,6 +344,53 @@ gather project = do
       , gEntries = vettingEntries (fromMaybe emptyVetting (projectVetting project))
       , gSurveyedEntries = vettingEntries (fromMaybe emptyVetting (projectVetting project))
       }
+
+-- | What the three verbs see by default: what changed since the last release, the newest tag HEAD
+-- holds that matches @releases@ in canon.yaml, as canon check reports it. canon reads both
+-- sides
+-- and says which material the diff bears on and which paths changed; a row is kept when canon
+-- names
+-- its material or its file changed, so the What rows, which Rice's Tax raises, follow the files
+-- they
+-- are in. The report keeps the findings canon check keeps. With no release there is nothing to
+-- compare with, and the verb says so rather than guess; @--all@ gathers the whole project, as
+-- every
+-- verb did before 0.5.0. ref:DEC-since-release
+--
+-- Specified by core S5.
+scopeGathered :: Gathered -> IO (Either Text (Text, Gathered))
+scopeGathered g = do
+  let releases = configReleases (projectConfig (gProject g))
+  base <- resolveSideNamed releases "." SpecRelease
+  case base of
+    Left err -> pure (Left err)
+    Right (name, side) -> do
+      scoped <- scopedSurvey "." side WorkTree Nothing
+      pure (fmap (\s -> (name, within s)) scoped)
+  where
+    within s =
+      let material = scopedMaterial s
+          inScope m = Set.member (materialKey m) material || Set.member (normalise (materialFile m)) (scopedPaths s)
+          materials = [m | m <- gMaterials g, inScope m]
+          keys = Set.fromList (map materialKey materials)
+          kept = Set.fromList (map renderFinding (scopedFindings s))
+       in g
+            { gMaterials = materials
+            , gFindings = Map.filterWithKey (\k _ -> Set.member k keys || Set.member k material) (gFindings g)
+            , gReport = [f | f <- gReport g, Set.member (renderFinding (relocate "." f)) kept]
+            }
+
+-- | A verb gathers the whole project with @--all@ and what changed since the last release
+-- otherwise,
+-- and says which it gathered. ref:DEC-since-release
+--
+-- Specified by core S5.
+gatherIn :: Bool -> Project -> IO (Either Text (Text, Gathered))
+gatherIn whole project = do
+  g <- gather project
+  if whole
+    then pure (Right ("the whole project", g))
+    else fmap (\(name, scoped) -> ("what changed since " <> name, scoped)) <$> scopeGathered g
 
 -- | A What row whose unit is gone, or no longer requires a comment, is an orphan of its own
 -- queue.

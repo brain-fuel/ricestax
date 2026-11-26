@@ -99,6 +99,12 @@ canon's files: `canon.yaml` for the languages, the kinds, and the runtime;
 `canonical_refs.yaml`, `canonical_decisions.yaml`, `canonical_exemptions.yaml`,
 `canonical_runs.yaml`, `canonical_vetting/`, and `canonical_history/`
 (`DEC-canon-is-the-format`).
+Each verb gathers what changed since the last release: the newest tag HEAD
+holds that matches `releases` in `canon.yaml`, `v*` by default, as `canon check`
+reports it. A row is in scope when canon says the diff bears on its material or
+its file changed. `--all` gathers the whole project, as every verb did before
+0.5.0 (`DEC-since-release`), and each verb says on standard error which it
+gathered. With no release it fails and says so.
 audit exits 0 when the tax is paid within its exemptions, 1 when it is not,
 and 2 when it could not run; `--json` writes the same report whatever the
 code, and says whether a runtime was present.
@@ -157,17 +163,17 @@ the commit this release names.
 
 ### Lockstep with canon
 
-Rice's Tax 0.4.3 is released with canon 0.2.3 and reads with any canon 0.2.x
+Rice's Tax 0.5.0 is released with canon 0.3.0 and reads with any canon 0.3.x
 (`DEC-canon-lockstep`, `DEC-canon-patch-compatibility`). Ids, digests, vetting files, exemptions, and findings
 are canon's, read through its library: a row's state on the page is the state
 canon check gives it, and `ricestax audit` counts pending sign-off as canon
-check does. `package.yaml` depends on `canon >= 0.2.3 && < 0.3`, and the binary
+check does. `package.yaml` depends on `canon >= 0.3.0 && < 0.4`, and the binary
 refuses to run when built against a canon of another minor. A project names the
 canon its rows were written with under `canon` in `canon.yaml`; `ricestax assess`
 adds it, every verb refuses a project that names a canon of another minor, and
 `ricestax assess --upgrade-canon` re-ingests under the running one. A canon
 patch never changes ids, digests, or vetting files, so a project naming any
-`0.2.x` reads as it stands; a canon change that affects them changes canon's
+`0.3.x` reads as it stands; a canon change that affects them changes canon's
 minor and ships together with a matching Rice's Tax release. The WebAssembly halves and the npm package are built
 with `stack build --exec tools/wasm.sh`; the how-to page on building for
 WebAssembly says what that needs.

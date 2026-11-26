@@ -466,3 +466,21 @@ DEC-canon-patch-compatibility:
   opened: 0.4.1
   decided: 0.4.1
   refs: [canon, REQ-canon-lockstep]
+
+DEC-since-release:
+  status: decided
+  question: canon 0.3.0 checks what changed since the last release unless asked for the whole project (canon's DEC-check-since-release). What do assess, pay, and audit gather?
+  answer: |
+    The same: what changed since the newest tag HEAD holds that matches canon.yaml's releases, against the working tree, and the whole project with --all. canon reads both sides and names the material the diff bears on, whose text or verdict changed or is new or that a kept finding is about, and the paths that changed; a row is kept when canon names its material or its file changed, so the What rows Rice's Tax raises follow their files, and the report keeps the findings canon check keeps. With no release the verb fails and says so. A project pays the tax release by release, and what a release shipped was audited when it shipped. Each verb says on standard error which it gathered. The exports the WebAssembly module and npm package offer gather the whole project as before. Asked for by the owner on 2026-11-22.
+  opened: 0.5.0
+  decided: 0.5.0
+  refs: [canon]
+
+DEC-ghc-9-14:
+  status: decided
+  question: Which GHC builds Rice's Tax natively, now that canon 0.3.0 moved to GHC 9.14.1?
+  answer: |
+    GHC 9.14.1, as canon (canon's DEC-ghc-9-14): on 9.10.3 the runtime could lose the wakeup of a thread blocked on a black hole (GHC #26324) and hang a parallel run. The snapshot stays LTS 24.58, with Cabal and Cabal-syntax 3.16.0.0, directory 1.3.11.0, and process 1.6.30.0 with its os-string flag as extra-deps, and the sydtest-mutation family builds unchanged. The WebAssembly build already used wasm32-wasi-ghc 9.14.1. Asked for by the owner on 2026-11-22.
+  opened: 0.5.0
+  decided: 0.5.0
+  refs: [canon]
