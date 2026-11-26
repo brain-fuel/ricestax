@@ -449,7 +449,7 @@ The canon verb hands its arguments to canon's own parser. ref:REQ-canon-delegate
 ```haskell file=test/Corpus.hs def=prop_canonArgumentsReachCanon
 prop_canonArgumentsReachCanon :: IO ()
 prop_canonArgumentsReachCanon = do
-  Canon.parseCommand ["check"] `shouldBe` Canon.CommandCheck Nothing
+  Canon.parseCommand ["check", "--all"] `shouldBe` Canon.CommandCheck Nothing
   Canon.parseCommand ["tangle", "--check"] `shouldBe` Canon.CommandTangle True False []
   Canon.dispatch ["version"] `shouldBe` Canon.version
 ```

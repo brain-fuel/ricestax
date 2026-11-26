@@ -56,20 +56,23 @@ pay it, and audit that it was paid. ref:DEC-three-verbs
 
 Could not audit is its own code, apart from not paid, so a pipeline can tell them apart.
 
+Each verb gathers what changed since the last release unless given `--all`, and says on standard
+error which it gathered, so the JSON audit stays one document. ref:DEC-since-release
+
 ```haskell file=app/Main.hs def=main
 main :: IO ()
 main = do
   args <- getArgs
   case args of
-    ("assess" : flags) | all (== "--upgrade-canon") flags -> do
+    ("assess" : flags) | all (`elem` ["--upgrade-canon", "--all"]) flags -> do
       upgraded <- if "--upgrade-canon" `elem` flags then upgradeCanon "canon.yaml" else pure False
       if upgraded then hPutStrLn stderr ("canon.yaml now names canon " ++ T.unpack requiredCanon ++ "; re-ingesting under it") else pure ()
-      result <- withLoaded (\project -> gather project >>= \g -> Right <$> assess g)
+      result <- withLoaded (\project -> gatherIn ("--all" `elem` flags) project >>= traverse (\(scope, g) -> announce scope >> assess g))
       case result of
         Left err -> hPutStrLn stderr (T.unpack err) >> exitFailure
         Right report -> TIO.putStr report
-    ("audit" : flags) -> do
-      result <- withLoaded (\project -> gather project >>= \g -> Right <$> audit g)
+    ("audit" : flags) | all (`elem` ["--json", "--all"]) flags -> do
+      result <- withLoaded (\project -> gatherIn ("--all" `elem` flags) project >>= traverse (\(scope, g) -> announce scope >> audit g))
       case result of
         Left err -> hPutStrLn stderr (T.unpack err)
         Right (_, textReport, jsonReport) -> if "--json" `elem` flags then LBS.putStr jsonReport >> putStrLn "" else TIO.putStr textReport
@@ -77,15 +80,17 @@ main = do
         0 -> pure ()
         n -> exitWith (ExitFailure n)
     ["gen"] -> generate "." >> putStrLn "generated wasm/app/Exports.hs, wasm/ricestax-wasm.cabal, npm/api.mjs, npm/index.d.ts"
-    ("pay" : rest) -> do
+    ("pay" : arguments) -> do
       fromEnv <- lookupEnv "RICES_TAX_SITE"
-      let port = fromMaybe 8080 (portArg rest)
+      let whole = "--all" `elem` arguments
+          rest = filter (/= "--all") arguments
+          port = fromMaybe 8080 (portArg rest)
           site = fromMaybe (fromMaybe "web/public" fromEnv) (siteArg rest)
-      hPutStrLn stderr ("pay at http://localhost:" ++ show port ++ "  (ctrl-c to stop), pages from " ++ site)
+      hPutStrLn stderr ("pay at http://localhost:" ++ show port ++ "  (ctrl-c to stop), pages from " ++ site ++ if whole then "" else "; what changed since the last release, or pay --all for the whole project")
       cache <- newIORef Nothing
       mutating <- newIORef (Mutation "idle" "" "" 0 [])
-      refresh cache
-      Warp.run port (gzip defaultGzipSettings (application site cache mutating))
+      refresh whole cache
+      Warp.run port (gzip defaultGzipSettings (application site whole cache mutating))
     ("canon" : rest) -> Canon.runCommand (Canon.parseCommand rest) >>= exitWith
     ("site" : out : roots) -> do
       fromEnv <- lookupEnv "RICES_TAX_SITE"
@@ -100,6 +105,7 @@ main = do
         Right counts -> mapM_ (\(p, matched, missed) -> putStrLn (p ++ ": " ++ show matched ++ " verdicts imported, " ++ show missed ++ " not in the current run")) (zip3 paths (map fst counts) (map snd counts))
     _ -> hPutStrLn stderr (T.unpack usageText) >> exitWith (ExitFailure 2)
   where
+    announce scope = hPutStrLn stderr ("gathered " ++ T.unpack scope)
     portArg rest = case rest of
       (p : _) | Just n <- readMaybe p -> Just n
       _ -> Nothing
@@ -136,13 +142,14 @@ remember cache g p = do
 ```
 
 ```haskell file=app/Main.hs def=refresh
-refresh :: Cache -> IO ()
-refresh cache = do
+refresh :: Bool -> Cache -> IO ()
+refresh whole cache = do
   started <- getCurrentTime
-  built <- withLoaded (\project -> gather project >>= \g -> Right . (,) g <$> assemble g)
+  built <- withLoaded (\project -> gatherIn whole project >>= traverse (\(scope, g) -> (,,) scope g <$> assemble g))
   finished <- getCurrentTime
-  hPutStrLn stderr ("gathered in " ++ show (diffUTCTime finished started) ++ either (("; failed: " ++) . T.unpack) (\(_, p) -> ": " ++ show (length (items p)) ++ " obligations") built)
-  either (writeIORef cache . Just . Left) (uncurry (remember cache)) built
+  hPutStrLn stderr ("gathered " ++ either (const "") (\(scope, _, _) -> T.unpack scope ++ " ") built ++ "in " ++ show (diffUTCTime finished started) ++ either (("; failed: " ++) . T.unpack) (\(_, _, p) -> ": " ++ show (length (items p)) ++ " obligations") built)
+  let gathered = fmap (\(_, g, p) -> (g, p)) built
+  either (writeIORef cache . Just . Left) (uncurry (remember cache)) gathered
 ```
 
 ## 4. application
@@ -152,8 +159,8 @@ same file merges with this one instead of overwriting it.
 Only the changed row goes back; the page already knows the rest.
 
 ```haskell file=app/Main.hs def=application
-application :: FilePath -> Cache -> Mutating -> Application
-application site cache mutating request respond = case (requestMethod request, pathInfo request) of
+application :: FilePath -> Bool -> Cache -> Mutating -> Application
+application site whole cache mutating request respond = case (requestMethod request, pathInfo request) of
   ("GET", []) -> static "index.html"
   ("GET", ["obligations"]) -> cachedResponse cache >>= respond
   ("GET", ["index"]) -> heldIndex >>= respond
@@ -170,7 +177,7 @@ application site cache mutating request respond = case (requestMethod request, p
       Left err -> respond (textResponse status400 (T.pack ("unreadable request: " ++ err)))
       Right (GroupRequest q pat) -> fromHeld (\p -> jsonResponse (groupOf p q pat)) >>= respond
   ("GET", ["mutation"]) -> mutationStatus mutating >>= respond . jsonResponse
-  ("POST", ["mutate"]) -> startMutation cache mutating >>= respond
+  ("POST", ["mutate"]) -> startMutation whole cache mutating >>= respond
   ("POST", ["history"]) -> do
     mu <- readIORef mutating
     if mutationState mu `elem` ["running", "failed"]
@@ -183,7 +190,7 @@ application site cache mutating request respond = case (requestMethod request, p
             result <- changeHistory d
             case result of
               Left err -> respond (textResponse status409 err)
-              Right p -> refresh cache >> respond (jsonResponse p)
+              Right p -> refresh whole cache >> respond (jsonResponse p)
   ("POST", ["exempt"]) -> exemptionRoute True (cachedResponse cache)
   ("POST", ["lift"]) -> exemptionRoute False (cachedResponse cache)
   ("POST", ["index", "exempt"]) -> exemptionRoute True heldIndex
@@ -232,7 +239,7 @@ application site cache mutating request respond = case (requestMethod request, p
       mu <- readIORef mutating
       if mutationState mu == "running"
         then respond (textResponse status409 "the mutation is running; the project is re-read when it ends")
-        else refresh cache >> answer >>= respond
+        else refresh whole cache >> answer >>= respond
     exemptionRoute adding answer = do
       body <- strictRequestBody request
       case eitherDecode body of
@@ -303,8 +310,8 @@ mutationStatus mutating = do
 ```
 
 ```haskell file=app/Main.hs def=startMutation
-startMutation :: Cache -> Mutating -> IO Response
-startMutation cache mutating = do
+startMutation :: Bool -> Cache -> Mutating -> IO Response
+startMutation whole cache mutating = do
   held <- readIORef cache
   mu <- readIORef mutating
   case held of
@@ -323,7 +330,7 @@ startMutation cache mutating = do
           _ <- forkIO $ do
             code <- waitForProcess process
             LBS.writeFile ".mut-attempt.json" (encode (Mutation (if code == ExitSuccess then "finished" else "failed") command since (exitNumber code) [] :: Mutation Text))
-            refresh cache
+            refresh whole cache
             writeIORef mutating (Mutation (if code == ExitSuccess then "finished" else "failed") command since (exitNumber code) [])
             hPutStrLn stderr ("mutation ended with " ++ show code)
           jsonResponse <$> mutationStatus mutating
