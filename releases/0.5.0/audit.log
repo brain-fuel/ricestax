@@ -1,0 +1,11 @@
+(node:66413) ExperimentalWarning: WASI is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+audit failed: ghc914
+Why   open 420  stale 0  exempt 420  decided 0  work 0
+What  open 242  stale 0  exempt 242  decided 0  work 0
+How   open 1174  stale 127  exempt 2620  decided 37  work 1282
+  canon 0.3.0: 0 pending sign-off, 1910 more owed under exemptions
+  exempt findings: 1928
+  runtime: present
+
+  Run contains inconclusive mutations. Inspect the report and rerun.

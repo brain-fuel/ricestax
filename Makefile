@@ -24,7 +24,7 @@ OUT ?= _site
 ROOTS ?= . ../canon ../goforge/wavelet
 
 .DEFAULT_GOAL := help
-.PHONY: help build test mutate assess pay audit check tangle tangle-check site wasm gen clean
+.PHONY: help build test mutate assess pay audit check tangle tangle-check site wasm gen clean npm-pack npm-publish
 
 # | What you can ask for, read from the help lines of the rules below, so the list cannot drift.
 help: ## what you can ask for
@@ -85,6 +85,40 @@ wasm: ## build the wasm core, the page, and npm/
 # ref:DEC-npm-packaging
 gen: build ## regenerate the wasm entry and the Node wrappers
 	$(BIN) gen
+
+# | The npm release, as docs/how-to/publish-to-npm.md describes it: pack npm/ once into
+# dist/RELEASE, which must not exist yet, and check that archive installed into an empty prefix.
+# The audit must pass, or releases/RELEASE/RELEASE.md must record the owner's exception.
+# ref:DEC-npm-packaging
+RELEASE ?= $(shell node -p "require('./npm/package.json').version")
+DIST = $(CURDIR)/dist/$(RELEASE)
+npm-pack: ## pack npm/ once into dist/RELEASE and test the installed archive
+	@[ -n "$(RELEASE)" ] || { echo "no RELEASE" >&2; exit 1; }
+	@[ ! -e "$(DIST)" ] || { echo "$(DIST) exists: a release is packed once; remove it to pack again" >&2; exit 1; }
+	@[ -z "$$(git status --porcelain -- npm releases)" ] || { echo "npm/ or releases/ has uncommitted changes" >&2; exit 1; }
+	node npm/bin/ricestax.mjs canon tangle --check
+	node --test test/npm/*.test.mjs
+	@node npm/bin/ricestax.mjs audit > /dev/null 2>&1 || grep -q '^\*\*Owner exception\.\*\*' releases/$(RELEASE)/RELEASE.md || { echo "the audit fails and releases/$(RELEASE)/RELEASE.md records no owner exception" >&2; exit 1; }
+	mkdir -p "$(DIST)"
+	npm pack ./npm --pack-destination "$(DIST)" --json > "$(DIST)/package-manifest.json"
+	cd "$(DIST)" && shasum -a 256 ricestax-$(RELEASE).tgz > SHA256SUMS
+	npm install --prefix "$(DIST)/install" --cache "$(DIST)/install/cache" \
+	  --ignore-scripts --no-audit --no-fund "$(DIST)/ricestax-$(RELEASE).tgz"
+	node tools/check-language-release.mjs "$(DIST)/install/node_modules/ricestax"
+	node tools/check-tangling-release.mjs "$(DIST)/install/node_modules/ricestax"
+	RICESTAX_EXAMPLE_REPORT="$(DIST)/examples.json" node tools/check-examples-release.mjs "$(DIST)/install/node_modules/ricestax"
+	git rev-parse HEAD > "$(DIST)/commit"
+	@echo "packed and checked $(DIST)/ricestax-$(RELEASE).tgz; publish it with make npm-publish"
+
+# | Publish the archive npm-pack made and checked, never a rebuilt one: it must match SHA256SUMS
+# and HEAD must not have moved since. npm asks for a browser approval.
+npm-publish: ## publish dist/RELEASE's checked archive to npm (needs npm login)
+	@[ -f "$(DIST)/ricestax-$(RELEASE).tgz" ] || { echo "run make npm-pack first" >&2; exit 1; }
+	cd "$(DIST)" && shasum -a 256 -c SHA256SUMS
+	@[ "$$(git rev-parse HEAD)" = "$$(cat "$(DIST)/commit")" ] || { echo "HEAD moved since npm-pack; pack again" >&2; exit 1; }
+	npm whoami --registry=https://registry.npmjs.org
+	npm publish "$(DIST)/ricestax-$(RELEASE).tgz" --access public --tag latest \
+	  --registry=https://registry.npmjs.org --browser=false
 
 # | Drop the working directories and the rendered site; the ledgers and the records stay.
 clean: ## drop the mutation working directories and the site
