@@ -18,6 +18,9 @@ and this project adheres to
   error which it gathered; with no release it fails and says so
   (`DEC-since-release`). The WebAssembly and npm exports still gather the
   whole project.
+- The rule `marks.parallel-to-code` reads this project from `RICES_TAX_ROOT`,
+  as the scratch rules do, so a mutation run, which executes the corpus from a
+  copy, runs it.
 - Built against canon 0.3.0 (`requiredCanon` is `0.3.0`, `package.yaml`
   allows `canon >= 0.3.0 && < 0.4`), whose `check` is scoped the same way and
   whose whole-project check is up to twenty times faster. This project's
@@ -25,7 +28,11 @@ and this project adheres to
   `ricestax assess --upgrade-canon`.
 - Built with GHC 9.14.1 (`DEC-ghc-9-14`). On 9.10.3 the runtime could lose the
   wakeup of a thread blocked on a black hole (GHC #26324) and hang a parallel
-  run.
+  run. No released sydtest-mutation-plugin builds with 9.14, so the
+  sydtest-mutation family comes from brain-fuel/sydtest's port of the versions
+  wavelet pins. The snapshot is LTS 24.58 on 9.14.1 with its `file-io` dropped
+  (`snapshot-ghc-9.14.yaml`), so that no boot package, `ghc` included, is
+  pruned.
 - The Haskell grammars under `grammars/` are canon 0.3.0's.
 
 ## [0.4.3] - 2026-10-21

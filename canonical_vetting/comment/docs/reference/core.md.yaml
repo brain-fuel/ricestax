@@ -58,6 +58,9 @@ decision/haskell/src/RicesTax/Core.hs/module/RicesTax.Core/function/foundText:
 decision/haskell/src/RicesTax/Core.hs/module/RicesTax.Core/function/gather:
   digest: sha256:4e5702cf4ee1efcd
   verdict: pending
+decision/haskell/src/RicesTax/Core.hs/module/RicesTax.Core/function/gatherIn:
+  digest: sha256:d22c4f36ad2341c9
+  verdict: pending
 decision/haskell/src/RicesTax/Core.hs/module/RicesTax.Core/function/goneItem:
   digest: sha256:6009c55c8489506d
   verdict: pending
@@ -123,6 +126,9 @@ decision/haskell/src/RicesTax/Core.hs/module/RicesTax.Core/function/refOf:
   verdict: pending
 decision/haskell/src/RicesTax/Core.hs/module/RicesTax.Core/function/requiredCanon:
   digest: sha256:d0b51d787a4a0b38
+  verdict: pending
+decision/haskell/src/RicesTax/Core.hs/module/RicesTax.Core/function/scopeGathered:
+  digest: sha256:3d6789a657d6462b
   verdict: pending
 decision/haskell/src/RicesTax/Core.hs/module/RicesTax.Core/function/snapshotDigest:
   digest: sha256:028d11ecefeb8e14

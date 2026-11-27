@@ -54,3 +54,14 @@ sydtest-mutation-driver-0.1.0.0-seed42-d10468:
   mutants: '3418'
   seed: '42'
   toolchain: GHC 9.10.3, Stack lts-24-58
+sydtest-mutation-driver-0.1.0.0-seed42-ec6a31:
+  commit: 6d28213-dirty
+  controls: 334 passed, 0 failed
+  date: 2026-11-27T14:37:52Z
+  driver: sydtest-mutation-driver 0.1.0.0
+  killed: '1911'
+  mutants: '5566'
+  seed: '42'
+  source-check: mutation spans only; driver supplied no source manifest
+  survived: '1338'
+  toolchain: GHC 9.14.1, Stack lts-24-58

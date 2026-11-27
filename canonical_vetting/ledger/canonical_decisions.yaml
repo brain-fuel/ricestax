@@ -25,6 +25,9 @@ ledger/DEC-exemption-lift:
 ledger/DEC-exemptions:
   digest: sha256:343cbd38e799d9da
   verdict: pending
+ledger/DEC-ghc-9-14:
+  digest: sha256:3f51b6f5e244b3e0
+  verdict: pending
 ledger/DEC-grammar-sharing:
   digest: sha256:3a6c79154dab3e9a
   verdict: pending
@@ -102,6 +105,9 @@ ledger/DEC-self-folio:
   verdict: pending
 ledger/DEC-signer:
   digest: sha256:38701a67ab6dfbe9
+  verdict: pending
+ledger/DEC-since-release:
+  digest: sha256:0c8ccb5a9f7c57b9
   verdict: pending
 ledger/DEC-site:
   digest: sha256:d2fca0a86ef111de

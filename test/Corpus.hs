@@ -572,13 +572,19 @@ prop_cutRunsKeepsTotals = forAll ((,) <$> runsGen <*> choose (0, 40)) $ \(runs, 
 
 -- | Over this project, every mark travels beside a line of the same length, and there are never
 -- more
--- marks than lines. ref:REQ-marks
+-- marks than lines. ref:REQ-marks The project is found where the other rules find it, from
+-- @RICES_TAX_ROOT@ when it is given, and read from there, as the scratch rules read theirs,
+-- because a
+-- mutation run executes the corpus from a copy outside the project.
 --
 -- Specified by corpus S35.
 prop_marksParallelToCode :: IO ()
 prop_marksParallelToCode = do
-  Right project <- loadProject "."
-  p <- gather project >>= Core.assemble
+  cwd <- getCurrentDirectory
+  here <- fromMaybe cwd <$> lookupEnv "RICES_TAX_ROOT"
+  p <- withCurrentDirectory here $ do
+    Right project <- loadProject "."
+    gather project >>= Core.assemble
   let agrees ls ms = length ms <= length ls && and [T.null m || sum (map snd (parseRuns (T.unpack m))) == T.length l | (l, m) <- zip ls ms]
       views = [mv | i <- W.items p, Just mv <- [W.mutant i]]
   all (\i -> agrees (W.code i) (W.marks i)) (W.items p) `shouldBe` True

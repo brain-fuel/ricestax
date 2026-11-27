@@ -6,7 +6,19 @@ mutant/10bf7224c728:
   digest: "b84a70841016a7fa"
   run: "sydtest-mutation-driver-0.1.0.0-seed42-d10468"
   verdict: inadequate-testing
+mutant/79c989806831:
+  digest: "93cbd98689326a3e"
+  run: "sydtest-mutation-driver-0.1.0.0-seed42-ec6a31"
+  verdict: unreviewed
+mutant/9c04f170b363:
+  digest: "93cbd98689326a3e"
+  run: "sydtest-mutation-driver-0.1.0.0-seed42-ec6a31"
+  verdict: unreviewed
 mutant/b5ed67c56b40:
   digest: "b84a70841016a7fa"
   run: "sydtest-mutation-driver-0.1.0.0-seed42-d10468"
   verdict: inadequate-testing
+mutant/cbc922dc97b3:
+  digest: "93cbd98689326a3e"
+  run: "sydtest-mutation-driver-0.1.0.0-seed42-ec6a31"
+  verdict: unreviewed

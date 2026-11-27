@@ -3,15 +3,14 @@
 # commits their remotes do not serve, so the clone fails before anything builds.
 #
 # The sydtest-mutation family is pinned to the versions wavelet runs, so a run here and a run
-# there are the same tester (DEC-own-tests-sydtest).
+# there are the same tester (DEC-own-tests-sydtest). No release of the plugin builds with GHC 9.14,
+# so the family comes from brain-fuel/sydtest's port of those versions.
 # GHC 9.14.1 replaces the snapshot's 9.10.3, whose runtime can lose the wakeup of a thread blocked
 # on a black hole (GHC #26324) and hang a parallel run; canon moved in 0.3.0 and Rice's Tax moves
-# with it. No Stackage snapshot ships 9.14 yet, so the boot packages 9.14 needs newer are
-# extra-deps. Cabal stays at 3.16: cabal-doctest 1.0.12 does not build against 3.18.
-snapshot:
-  url: https://raw.githubusercontent.com/commercialhaskell/stackage-snapshots/master/lts/24/58.yaml
-
-compiler: ghc-9.14.1
+# with it. snapshot-ghc-9.14.yaml is LTS 24.58 on GHC 9.14.1 with the snapshot's file-io dropped:
+# replacing a boot package prunes every boot package above it, ghc included, which the plugin
+# links against. ref:DEC-ghc-9-14
+snapshot: snapshot-ghc-9.14.yaml
 
 packages:
 - .
@@ -19,19 +18,14 @@ packages:
 
 extra-deps:
 - grammatical-parsers-0.7.2.1
-- Cabal-3.16.0.0
-- Cabal-syntax-3.16.0.0
-- directory-1.3.11.0
-- process-1.6.30.0
-- sydtest-0.30.0.0
+- git: https://github.com/brain-fuel/sydtest.git
+  commit: d440aeac5f0b8b53da1757a6396c21cb86572f63
+  subdirs:
+  - sydtest
+  - sydtest-mutation
+  - sydtest-mutation-driver
+  - sydtest-mutation-plugin
+  - sydtest-mutation-runtime
 - opt-env-conf-0.15.0.3
-- sydtest-mutation-0.1.0.1
-- sydtest-mutation-driver-0.1.0.0
-- sydtest-mutation-plugin-0.4.6.0
-- sydtest-mutation-runtime-0.1.1.0
 
 allow-newer: true
-
-flags:
-  process:
-    os-string: true

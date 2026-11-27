@@ -1,3 +1,7 @@
+mutant/00bb37cdfc87:
+  digest: "ed8c5edce11dd88f"
+  run: "sydtest-mutation-driver-0.1.0.0-seed42-ec6a31"
+  verdict: unreviewed
 mutant/027765a0e1dc:
   digest: "f4b9f84ca19646d4"
   run: "sydtest-mutation-driver-0.1.0.0-seed42-b18bd3"
@@ -34,9 +38,21 @@ mutant/2861fd0c85fa:
   digest: "72e0755a9041ee64"
   run: "sydtest-mutation-driver-0.1.0.0-seed42-d10468"
   verdict: inadequate-testing
+mutant/2efd2abd2bce:
+  digest: "ed8c5edce11dd88f"
+  run: "sydtest-mutation-driver-0.1.0.0-seed42-ec6a31"
+  verdict: unreviewed
+mutant/33628b6ca3ea:
+  digest: "2efa0bcb070a428b"
+  run: "sydtest-mutation-driver-0.1.0.0-seed42-ec6a31"
+  verdict: unreviewed
 mutant/3d441fe2ca4c:
   digest: "f4b9f84ca19646d4"
   run: "sydtest-mutation-driver-0.1.0.0-seed42-b18bd3"
+  verdict: unreviewed
+mutant/4243e337dca9:
+  digest: "ed8c5edce11dd88f"
+  run: "sydtest-mutation-driver-0.1.0.0-seed42-ec6a31"
   verdict: unreviewed
 mutant/4e43aee455d0:
   digest: "f4b9f84ca19646d4"
@@ -49,6 +65,14 @@ mutant/563a3ce42aac:
 mutant/5b6f2cea61c0:
   digest: "f4b9f84ca19646d4"
   run: "sydtest-mutation-driver-0.1.0.0-seed42-b18bd3"
+  verdict: unreviewed
+mutant/6733c23c2005:
+  digest: "2efa0bcb070a428b"
+  run: "sydtest-mutation-driver-0.1.0.0-seed42-ec6a31"
+  verdict: unreviewed
+mutant/6933c46961ec:
+  digest: "ed8c5edce11dd88f"
+  run: "sydtest-mutation-driver-0.1.0.0-seed42-ec6a31"
   verdict: unreviewed
 mutant/70014dd9710e:
   digest: "7f4d358a63ef22db"
@@ -86,6 +110,10 @@ mutant/972865439ac4:
   digest: "4d83f95522bb59ba"
   run: "sydtest-mutation-driver-0.1.0.0-seed42-d10468"
   verdict: inadequate-testing
+mutant/b2cd0cf0258c:
+  digest: "a60b5c0c225a193d"
+  run: "sydtest-mutation-driver-0.1.0.0-seed42-ec6a31"
+  verdict: unreviewed
 mutant/b7fbb02a30e2:
   digest: "7f4d358a63ef22db"
   run: "sydtest-mutation-driver-0.1.0.0-seed42-b18bd3"
@@ -97,6 +125,10 @@ mutant/b86992735585:
 mutant/ba5877ae853b:
   digest: "7f4d358a63ef22db"
   run: "sydtest-mutation-driver-0.1.0.0-seed42-b18bd3"
+  verdict: unreviewed
+mutant/c7a302318ac4:
+  digest: "2efa0bcb070a428b"
+  run: "sydtest-mutation-driver-0.1.0.0-seed42-ec6a31"
   verdict: unreviewed
 mutant/cbbe2028327b:
   digest: "7f4d358a63ef22db"
@@ -110,6 +142,10 @@ mutant/cc705dd45d32:
   digest: "7f4d358a63ef22db"
   run: "sydtest-mutation-driver-0.1.0.0-seed42-b18bd3"
   verdict: unreviewed
+mutant/ce32a88faf8c:
+  digest: "ed8c5edce11dd88f"
+  run: "sydtest-mutation-driver-0.1.0.0-seed42-ec6a31"
+  verdict: unreviewed
 mutant/d63318404aba:
   digest: "7f4d358a63ef22db"
   run: "sydtest-mutation-driver-0.1.0.0-seed42-b18bd3"
@@ -121,6 +157,18 @@ mutant/e0adbca254ce:
 mutant/e37c733546b2:
   digest: "f4b9f84ca19646d4"
   run: "sydtest-mutation-driver-0.1.0.0-seed42-b18bd3"
+  verdict: unreviewed
+mutant/e9ffaa85d050:
+  digest: "2efa0bcb070a428b"
+  run: "sydtest-mutation-driver-0.1.0.0-seed42-ec6a31"
+  verdict: unreviewed
+mutant/eda5f682059a:
+  digest: "ed8c5edce11dd88f"
+  run: "sydtest-mutation-driver-0.1.0.0-seed42-ec6a31"
+  verdict: unreviewed
+mutant/f239e74ebf03:
+  digest: "ed8c5edce11dd88f"
+  run: "sydtest-mutation-driver-0.1.0.0-seed42-ec6a31"
   verdict: unreviewed
 mutant/f5613dcf126d:
   digest: "f4b9f84ca19646d4"
