@@ -8,3 +8,8 @@ source-repository-package
   type: git
   location: https://github.com/dmjio/miso
   tag: 1.14.0
+
+-- GHC 9.14.1's Float inwards pass can miscompile, so it is off for every package.
+-- ref:DEC-ghc-9-14
+package *
+  ghc-options: -fno-float-in

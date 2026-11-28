@@ -8,3 +8,8 @@ packages:
   vendor/grammatical-parsers-0.7.2.1
 
 allow-newer: all
+
+-- GHC 9.14.1's Float inwards pass can miscompile, so it is off for every package.
+-- ref:DEC-ghc-9-14
+package *
+  ghc-options: -fno-float-in

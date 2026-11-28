@@ -6,7 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to
 [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
-## [0.5.0] - Unreleased
+## [Unreleased]
+
+### Fixed
+
+- Built with `-fno-float-in` for every package, dependencies included
+  (`stack.yaml` `$everything`, `package.yaml`, and `package *` in the
+  `wasm/` and `web/` `cabal.project` files). GHC 9.14.1's Float inwards
+  pass can build ill-typed Core that computes wrong results at -O1; it
+  miscompiled code in LawSpec. (DEC-ghc-9-14)
+
+## [0.5.0] - 2026-11-27
 
 ### Changed
 
